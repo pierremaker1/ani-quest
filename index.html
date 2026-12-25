@@ -36,13 +36,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 #file dt{align-self:center}
 dialog{width:min(100% - 24px,500px);max-height:88vh;overflow:auto;border:0;border-radius:6px;padding:26px 22px;background:var(--paper);color:var(--brown)}
 dialog::backdrop{background:#1b0309d9}
-dialog form{display:flex;gap:10px;margin:18px 0 6px}
-dialog input{flex:1;min-height:50px;padding:0 14px;border:2px solid var(--brown);border-radius:4px;background:#fff;color:var(--brown);font:500 20px "DM Sans",sans-serif}
+form{display:flex;gap:10px;margin:18px 0 6px}
+form input{flex:1;min-height:50px;padding:0 14px;border:2px solid var(--brown);border-radius:4px;background:#fff;color:var(--brown);font:500 20px "DM Sans",sans-serif}
 .go,.txt{min-height:50px;border-radius:4px}
 .go{border:0;background:var(--deep);color:var(--ink);padding:0 20px;font-weight:500}
 .txt{border:0;background:none;color:var(--brown);text-decoration:underline;text-underline-offset:4px;padding:0 4px}
 .foot{display:flex;justify-content:space-between;gap:12px;margin-top:10px}
 #msg{min-height:1.6em;margin:6px 0 0;font-weight:500}
+#gate .go{background:var(--gold);color:var(--deep)}
+#gmsg{min-height:1.6em;font-weight:500}
 #hints p{border-left:0;background:var(--fold);padding:12px 14px;border-radius:4px;margin:10px 0 0}
 .big{font:400 68px/1 "DM Serif Display",Georgia,serif;margin:6px 0 16px}
 .shake{animation:s .35s}
@@ -53,7 +55,14 @@ dialog input{flex:1;min-height:50px;padding:0 14px;border:2px solid var(--brown)
 <body>
 <main>
 <h1>You put the two halves together.</h1>
-<p>Good. Now listen carefully, Ani.</p>
+<section id="gate" hidden>
+<p>But the door is still closed.</p>
+<p>The architect only lets in the person who knows this: what was Pierre's very first nickname?</p>
+<form id="gform"><input id="gcode" aria-label="First nickname" placeholder="First nickname" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="go">Enter</button></form>
+<p id="gmsg" role="status"></p>
+</section>
+<div id="inside" hidden>
+<p>The door opens. Now listen carefully, Ani.</p>
 <p>An architect has disappeared. He left one building behind, unfinished and without a name. Nobody knows what it is.</p>
 <p>Sixteen windows, sixteen locks. Behind each one there is a piece of the truth. You have until 9 January to find out what he was building.</p>
 <div class="roof"></div>
@@ -61,6 +70,7 @@ dialog input{flex:1;min-height:50px;padding:0 14px;border:2px solid var(--brown)
 <div class="street"></div>
 <p id="say" role="status"></p>
 <section id="file" hidden><h2>The architect's file</h2><dl id="rows"></dl></section>
+</div>
 </main>
 <dialog id="dlg" aria-labelledby="ttl">
 <h2 id="ttl"></h2><div id="body"></div>
@@ -70,7 +80,7 @@ dialog input{flex:1;min-height:50px;padding:0 14px;border:2px solid var(--brown)
 </dialog>
 <script>
 {
-const Q={"start":"270b3dc314d4eaf3d47bf35bffdac820","preview":"6f9492876aaa9a6256dfc6457d18264270c3da73b5de2f6700badb6ce8a89e39","windows":[{"d":25,"at":"2026-12-25T18:00:00","riddle":{"s":"/qrCrenNvLhUDV+qEeXcnw==","i":"dTuM1h870Kd0f4xS","n":1000,"c":"qVMdV5mmXIIrBPppA4ke8br/5ou93ZrKyBO16ro0bTU+wSatnVT95OZXJ/CN+xOmuJQgAmcWCEAZDA9eQ7fuRc2vIMg5LAmK3L+9DanveYKKksTiTXZSnYDsI9lyHiS6s1tILsvykmG6+LRfVXIlLimq/HLUToCgq5PqBnKaBDSwuiOwhdGboDk8H8LnjL2GpBOx0mP9aMMcMb/paNmfaIx9bwXoikMq7+94uDAjRIFrw4/YfZbkIfSmqygUfmzOZr6dM+wxIdAz07Fv0CsmKGMlqhQEQ9Mli91Jfj1fBfxRm2CXu9T3/I0ZfBXcjfptcjaKsS47wJ9uByLVQ6AIm9m3anvtGbiZZocosS1miGwnumOreetIqlMUP3//5lqaBWzU5PbYU8mzKjeRXTiuCUyiUqotw2oJOmZ9IggZbT4b1tn9JxuQnQmBBN1WTHxogsqqt9i7P44h0pRJeksYdC/168Frx55IPyV48Dit3uPuMBDSWyeoVGD1tVksZFKF2XFL5S5MmFmn53IeR4/aVWEpo9WxzjTFw5LNUHbjIpd5aS6kOY59Oi98s0hKF0wuOvN4Qn8ntPlqNI4RXj2gyItf3rruku0BAq9t21xdg4C5luNJ5jPORicuDlnZBYXcEcrr6K1/5SlHJDaw4w/xfIFB/tU6BVj36/5sUXxuRjWc8cGbcQXTQHKXvlVQMoVQBNST4MghWw=="},"reward":{"s":"mFTdIytpiSwRmkJcRcgmaA==","i":"1fZR5f/hhBNP5+1k","n":400000,"c":"2y9CzhWsmFSMCJkttOB6bwA0gyWjkmtYbhVLM4QBMzdXSdKJUjhziBoEehi/IzUvbH8wgsB40eKzKfn44HnKS48fHBYsUnUJ5whME4h5yqgChAcopA5I0jNfl1Be49gnkJSjP1ov7MjiHyMc0HTGrxgfuGGdh785Saevf/R2AhMg41CdEhKyo5HcS4c8uzn4FNNGxArCEmX/BwUv6pGTdKr3Bwpxi85MR69f5paU4d/HutZnNcUYo/EvkPkpWQPhZRHkThPH4Sd/y+m7WIwwjODU4pMLdkR2N1bD3BDD0msLqrSScDQPGctZinFQKMntNZdxItL9o9QHxO+FhAGNI/B9+TipkilbRFuD+evRU4KjQNlbeDVp1tayTw1aHnYlHV1Vqc4Hvvc7g39ZyIo6WQfzeW6yDaTSOyZzxj/WvunMy85z4TWNNLBy3ytN9Vi7uqpKHTJ4ZTsQ6tGNpUFbqq0FNaojPIK5nkTadWHWCgeCjYMDHS6gy7Uf8IZMksyY0ZqWU6NlagVjO9cM8NkPsGxFNKLTn8pwFw=="}},{"d":26,"at":"2026-12-26T08:00:00"},{"d":27,"at":"2026-12-27T08:00:00"},{"d":28,"at":"2026-12-28T08:00:00"},{"d":29,"at":"2026-12-29T08:00:00"},{"d":30,"at":"2026-12-30T08:00:00"},{"d":31,"at":"2026-12-31T08:00:00"},{"d":1,"at":"2027-01-01T08:00:00"},{"d":2,"at":"2027-01-02T08:00:00"},{"d":3,"at":"2027-01-03T08:00:00"},{"d":4,"at":"2027-01-04T08:00:00"},{"d":5,"at":"2027-01-05T08:00:00"},{"d":6,"at":"2027-01-06T08:00:00"},{"d":7,"at":"2027-01-07T08:00:00"},{"d":8,"at":"2027-01-08T08:00:00"},{"d":9,"at":"2027-01-09T08:00:00"}]};
+const Q={"gate":[{"s":"jsw772+/0r1gs+nezLXA4Q==","i":"66+Tequi1u3GCoKp","n":150000,"c":"X+AhHh58c/sFufBsmid1trEJu9BGWKzhK4/M/f5HirYJgLgaxMj2euClVXpa+S0OBLKKLKmDjPEC"},{"s":"wyNcKDkCqu72UIx9cc8F/w==","i":"v/ReWTN1jLj/2LiP","n":150000,"c":"lF1G+/rFhQ7OBXNwPo9XngsyHMdiRt17yRCXZmzcmIHzn9cJu31zZvW6v2nt4ovZzjVL1GOx0fH6"},{"s":"aOuyM/wHNjoQyJBkvvvyKg==","i":"PscZYl3ASwrqYGSU","n":150000,"c":"y/CoczmCs25UfF3zbKZY3/P11Xl4Hg7PQDXArghEkxQD82SxCyEhnVTLfIhjOpmnarSjP6ZMlqvV"},{"s":"1jSagwCjbFZ7PyYNu1PgCw==","i":"koFn9mZoiIq87OZz","n":150000,"c":"R+jq5ENp8uEFamkqd+KAZ0JZ9lbw2UwG2nIstqbc9y9VjBq3Kp6q5Dm45rAUFsC7kOmqEbzdbRzi"},{"s":"pC9pIFcv4MFma7hH8PlGSw==","i":"JUyhv6sPMOFf+qDU","n":150000,"c":"mdpeDCGkzkZ89JS00aiUaKBtp/gXOUlJOpWjYYV3uZoVrbx2LyHEftCPXj91hk1TT5/CnH9J1b5H"}],"preview":"6f9492876aaa9a6256dfc6457d18264270c3da73b5de2f6700badb6ce8a89e39","windows":[{"d":25,"at":"2026-12-25T18:00:00","riddle":{"s":"nNHCJNd0n3FWX1smx24hFQ==","i":"4WphmXPaMFhoKcsa","n":1000,"c":"qvX8xD/G5AZc/tbDLmrAh110lk/fyKH0hofOakBpM9k5CB7LAzYtc1b1DBv9zULYcc/10Q9JnL1Z8rBhyRjncpEiW8IdMay7FjQo8wM9cqZAAv+i74rUyaXvqOVAZ+jDYxMwGUzuBW/UEGk+p49vQHzXCVf41vcc2fUZJUaM0+ZBRjZoPE3qwUJyBYUTbAGGzy/vDx6a1fQtSAhOW8ot/c3pyxWSEijrsZuiOM2AynbJ7P19yulIYw7esCishTPZOE3O4E/uBH12Q+ejxuLZ30QWiMaKhWKX4kuiTmCayzAHPtY5Pnq6ye49rATSKCvhORkXssjnxF6r35QPvIRWPWJJVTUuNUcPwTJbXRwnS0xedMdWvTVfGj5DRuTOML6sLAPt2AfsV38rNAnrcTP/CehxJI4aS1IRAOse31TMDWZvjh1/ZtLVcCe66dFe8ZFkxSDgg1fTsMAvRurBR0HgsD7wPAxaILSTRCwGQVvLMUbQ+/shySZ/eAhm/GGJLS3zOE2XVvwazEKE6mi8BRBLViHP//lXqeRpPem41Jp5RrAmG6gF7yZi69x5e0xdckDmZ8QZEHn2U/mdNjyaoZch8PQgTeitGUK9E/SnaUtjLaNztBjvQE+ubcDBW9BE9b6WpdXuRoZXnWvu/ELY7bs27JkXN6RSylQqhIy5F/jSh1JrqK30yHISQMXbFkF0qAUXXynMwBiVzw=="},"reward":{"s":"EETWpHZuCEfmVgYfNh8CkQ==","i":"B65G8Dp0ugTQEF93","n":400000,"c":"IHPIHkzY8t8V9ixhc0uuR4EZrGD/6KKs21GAuYXBQDnSv88v9nWwwqMqTKSoIDWRKEbFTC6C210Of9NBjaMB5iBGrGWpQf/kdu/jlg96t/BYlNEJg8rbyEqEmn1PczbzwvgFtQpcDk/4ntT8jexMVgYbTMjEMaWLNgdjURFHnbBu04VZQ7V5Lgmlx0AIT/ZB5zW1jVfF3S6kNcrUXJ/toHifsSYJ8DGn8uaQnKEl/5Fse5dkERmWHP5myJiZhO/dTJkwcqfg8id3YKfM84773YI6e4rgs23Stc562vWoWR9GPxbi1fv8AvuPRNAWRb8XzYb0d6QXaI6+MBKztGJ7rXd9Y2666IU+P+ckTajUYGYrQ35GANTEKVKL2pNLLMhhZuV91csChuBKS72SoWe6BP+CqNr13I/NMhAlb5wxDnuWqltzTmC/c96ABPp4s3ts+TivJ9u9oCr6L8jDlgtxT5WdqQZTsYhcXcs2RjLqW9IInhuWEzMXRqo+6drHZ0pEdsS2/huLMlKlkYn+xAPYVEl7GYuRiCIQ1Q=="}},{"d":26,"at":"2026-12-26T08:00:00"},{"d":27,"at":"2026-12-27T08:00:00"},{"d":28,"at":"2026-12-28T08:00:00"},{"d":29,"at":"2026-12-29T08:00:00"},{"d":30,"at":"2026-12-30T08:00:00"},{"d":31,"at":"2026-12-31T08:00:00"},{"d":1,"at":"2027-01-01T08:00:00"},{"d":2,"at":"2027-01-02T08:00:00"},{"d":3,"at":"2027-01-03T08:00:00"},{"d":4,"at":"2027-01-04T08:00:00"},{"d":5,"at":"2027-01-05T08:00:00"},{"d":6,"at":"2027-01-06T08:00:00"},{"d":7,"at":"2027-01-07T08:00:00"},{"d":8,"at":"2027-01-08T08:00:00"},{"d":9,"at":"2027-01-09T08:00:00"}]};
 const $=i=>document.getElementById(i),dec=new TextDecoder(),enc=new TextEncoder();
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
@@ -81,7 +91,7 @@ const open=async(key,blob)=>{ // key: string secret, blob: {s,i,c,n}
 };
 const P=new URLSearchParams(location.search).get('preview');
 let preview=false,store='ani-quest';
-let S={keys:{0:Q.start},done:{}};
+let S={keys:{},done:{}};
 const load=()=>{try{const v=JSON.parse(localStorage.getItem(store));if(v&&v.keys)S=v}catch(e){}};
 const save=()=>{try{localStorage.setItem(store,JSON.stringify(S))}catch(e){}};
 const W=Q.windows,when=i=>new Date(W[i].at),name=i=>`${W[i].d} ${i<7?'December':'January'}`;
@@ -119,8 +129,13 @@ $('frm').addEventListener('submit',async e=>{e.preventDefault();const v=norm($('
   catch(x){$('msg').textContent='The lock does not move.';const f=$('frm');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}});
 $('hint').addEventListener('click',()=>{if(h<R.hints.length){para($('hints'),[R.hints[h++]]);$('hint').textContent='Another hint';$('hint').hidden=h>=R.hints.length}});
 $('close').addEventListener('click',()=>$('dlg').close());
+const enter=()=>{const ok=!!S.keys[0];$('gate').hidden=ok;$('inside').hidden=!ok;if(ok)draw()};
+$('gform').addEventListener('submit',async e=>{e.preventDefault();const v=norm($('gcode').value);if(!v)return;$('gmsg').textContent='Knocking on the door...';
+  const r=(await Promise.all(Q.gate.map(g=>open('gate:'+v,g).catch(()=>null)))).find(Boolean);
+  if(r){S.keys[0]=r.k;save();$('gcode').blur();enter();scrollTo(0,0);return}
+  $('gmsg').textContent='Nobody answers. That is not the name.';const f=$('gform');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')});
 (async()=>{if(P){const d=await crypto.subtle.digest('SHA-256',enc.encode('ani-quest:'+P));const x=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('');if(x===Q.preview){preview=true;store='ani-quest-preview'}}
-  load();if(!S.keys[0])S.keys[0]=Q.start;draw();setInterval(()=>{if(!$('dlg').open)draw()},30000)})();
+  load();enter();setInterval(()=>{if(S.keys[0]&&!$('dlg').open)draw()},30000)})();
 }
 </script>
 </body>
