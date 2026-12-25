@@ -55,7 +55,7 @@ main:has(#gate:not([hidden])) h1{font-size:clamp(25px,7.2vw,34px);text-align:cen
 .opened .l{transform:rotateY(-104deg);filter:brightness(.55)}.opened .r{transform:rotateY(104deg);filter:brightness(.55)}
 .ros{transform-origin:200px 430px;transition:transform 1.200s cubic-bezier(.6,0,.3,1)}
 .turned .ros{transform:rotate(180deg)}
-#dark{position:absolute;inset:-1px;opacity:0;pointer-events:none;transition:opacity 1s;--x:50%;--y:46%;background:radial-gradient(circle 20vmin at var(--x) var(--y),#ffb84a2e 0,#2a0d0299 45%,#0a0203f7 100%)}
+#dark{position:absolute;inset:-1px;opacity:0;pointer-events:none;transition:opacity 1s;--x:50%;--y:46%;background:radial-gradient(circle var(--rad,80px) at var(--x) var(--y),#ffb84a2e 0,#2a0d0299 45%,#0a0203f7 100%)}
 .search #dark{opacity:1}.search{touch-action:none;cursor:none}
 #key{position:absolute;width:16%;padding:0;border:0;background:none;opacity:0;pointer-events:none;transform:translate(-50%,-50%) rotate(var(--a,0deg));transition:opacity .35s}
 #key svg{display:block;width:100%}
@@ -69,6 +69,40 @@ main:has(#gate:not([hidden])) h1{font-size:clamp(25px,7.2vw,34px);text-align:cen
 .big{font:400 68px/1 "DM Serif Display",Georgia,serif;margin:6px 0 16px}
 .shake{animation:s .35s}
 @keyframes s{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+#glow{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity 1.100s;background:radial-gradient(circle at 50% 60%,#fff8dc,#ffd98a 60%,#e9a552)}
+#glow.on{opacity:1}
+/* iPad, upright */
+@media (min-width:700px){
+body{font-size:21px}
+main{max-width:740px;padding:52px 30px 70px}
+h1{font-size:58px}h2{font-size:40px}
+p{max-width:52ch}
+.house{padding:28px 24px 0;gap:20px 18px}
+.house button{font-size:38px;padding:14px 0;border-bottom-width:7px}
+.house svg{width:32px;height:38px}
+.roof{height:38px}.street{height:28px}
+main:has(#gate:not([hidden])) h1{font-size:44px}
+#scene{width:min(100%,45vh,560px)}
+#file dd{font-size:30px}
+dialog{width:640px;padding:38px 36px}
+form input,.go,.txt{min-height:60px}
+form input{font-size:24px}.go{padding:0 28px}
+.big{font-size:96px}
+}
+/* iPad, on its side: picture on one side, words on the other */
+@media (min-width:900px) and (orientation:landscape){
+main{--h:calc(100vh - 56px);position:relative;max-width:1160px;min-height:100vh;padding:44px 30px}
+@supports (height:100svh){main{--h:calc(100svh - 56px);min-height:100svh}}
+main:has(#inside:not([hidden])){--w:min(calc((var(--h) - 40px)*.7),46vw);padding-right:calc(var(--w) + 84px)}
+.bld{position:absolute;top:28px;right:30px;width:var(--w)}
+.bld .roof{margin-top:0}
+.house{padding:20px 20px 0;gap:14px}.house button{font-size:32px;padding:10px 0}.house svg{width:26px;height:31px}
+h1{font-size:50px}
+main:has(#gate:not([hidden])){--w:min(calc(var(--h)*.6667),44vw);display:flex;flex-direction:column;justify-content:center;padding:28px 30px 28px calc(var(--w) + 84px)}
+main:has(#gate:not([hidden])) h1,#gate p{text-align:left;margin-inline:0}
+#scene{position:absolute;left:30px;top:50%;width:var(--w);margin:0;translate:0 -50%}
+dialog{margin-top:28px}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -88,13 +122,14 @@ main:has(#gate:not([hidden])) h1{font-size:clamp(25px,7.2vw,34px);text-align:cen
 <p>The door opens. Now listen carefully, Ani.</p>
 <p>An architect has disappeared. He left one building behind, unfinished and without a name. Nobody knows what it is.</p>
 <p>Sixteen windows, sixteen locks. Behind each one there is a piece of the truth. You have until 9 January to find out what he was building.</p>
-<div class="roof"></div>
+<div class="bld"><div class="roof"></div>
 <div class="house" id="house"></div>
-<div class="street"></div>
+<div class="street"></div></div>
 <p id="say" role="status"></p>
 <section id="file" hidden><h2>The architect's file</h2><dl id="rows"></dl></section>
 </div>
 </main>
+<div id="glow" aria-hidden="true"></div>
 <dialog id="dlg" aria-labelledby="ttl">
 <h2 id="ttl"></h2><div id="body"></div>
 <form id="frm"><input id="code" aria-label="Code" placeholder="Code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="go">Unlock</button></form>
@@ -103,7 +138,7 @@ main:has(#gate:not([hidden])) h1{font-size:clamp(25px,7.2vw,34px);text-align:cen
 </dialog>
 <script>
 {
-const Q={"gate":[{"s":"PfQhlv9dzpwR8/4MvBah7Q==","i":"RnuyDUiDcI53OM/o","n":150000,"c":"FKwJuIACWPCm6IQ8Ca5ATos5uP4CA4E3MGKtjmnSGN5Ai0VbfNaD2SIVBWf1W4xyrm+3CbCI9NXd"},{"s":"obqJf5kyOoD/F8LsP0OlDg==","i":"3b0ZEsYCReft/fSd","n":150000,"c":"Jemk1+rDoro3rY1xn44f5bLyutk9d5XIXyhuvIE+1jkx0Fl1yiSSTRCEOv+f5HAUhLtBEdWQiHs3"},{"s":"KPqnSyKZYsEFmAtUb0xb7w==","i":"++aTP2lnL9c/aTA8","n":150000,"c":"CHmWMCvHW7ZNWh8wMNO7NhhYt/fz4fkN9I2p43G0nBsIOeyn106JC5kEefd337AXdugYYXhlQgg3"},{"s":"q+TPqNO6kygSwGTgkQ8Q6Q==","i":"DAWNjlPHw5gEIKNP","n":150000,"c":"8qDjWuKzV0mtZvOZ4ynvLx2l9Toq+l+bPNNzM5u3rZk1T9ouUbdykXk/NTDbya7S9MJT481uH8AN"},{"s":"+OF0I7orSss8ZnYlsm7EKA==","i":"mIfDuxFYU0ncQiLO","n":150000,"c":"2Rhfl08S8lHJc8r/8YrWRF/WX0tuDmoqovO9yUvMIymzMHiRRjxhGK4f7HvASupHDvNVOFjkCkQg"}],"preview":"6f9492876aaa9a6256dfc6457d18264270c3da73b5de2f6700badb6ce8a89e39","windows":[{"d":25,"at":"2026-12-25T18:00:00","riddle":{"s":"VofJMpfQ/VDYTgDnKk0HWQ==","i":"Amq9TobmnOojPxSy","n":1000,"c":"N0jw0gUondPGaYYBq1xtKtuh8b07gxkCbL/WRs9gDsL//lRQbKJuc6W+tN9JZ89FE9fmqP+0fB7PNQjJ1BkupnEc6bYpOQ15pB1KqEslnYtYogyU/kMOKqYA2+RYmZHdSS6vkpcW7zDYmKvYUm99A9d29/JgtjWstbR0WitALV8aiI+uEoaSitSRP+PmbQObN9LDEfh24K+0curD44EvcnsWcZcGs+md7x96WxctIvg4btJNtpu8gdVMzygblhTQxEi5zO0WYxajxnK10+Sc/S8Iz6aFVcjwGj4y+O1mCEokfNaVOs+3IgpAeQaDbLHEx1jnf3i8H0z+dfvc16SWccEXuXtqH2jsKDxjCraCw+T8a4dV+2C1+d0MH6wATxvCN2kc+d1B/ZJRrBOyyJ37mCoziCrbLCm9EdW5IOpDUzyR3udOJ7I9CaKMrXKqdf0g9tcAv7YJ/LewBfa4MO2B78UXZQ1DFayqHC5O0fkjOEuXmKqQDhqucAipm3VcI4u8SNJR9Oq+A0eLvXsuiWuQ/QYhRY+QDpPws71QahJxGWA1yTTiSMZhvqLE1gMJZ1Y1MdTOdQJcBsRDm0EJ6nfF3+WmXldEnOtpeiET1X6k7OI2Z/r4oCgwTpJhXc7RC2NKXnn7NtQp68arAcrMW5jbaX53vul66aIoFcAS4Lksi78bSbwEVw7E40IZF+IQBnLe5svCL1z7Yw=="},"reward":{"s":"dwvBCxjj1ocJnUpJiHRDsQ==","i":"j6C4UaCRFMHqu3ko","n":400000,"c":"1d4dsChV95a6WPBlNXtY2t7M9EFaQ1ZGH5TQ+USy9cfAm8PTR7+1nSodgaSeOxg1BrxG4bOCK3PwYc8QYk/qI3syJTsE8iTgLJHJi90P6W0vzEyqF5BEHBeWeB4F/eQjX+n7kp+h54Byk/JrwCg1kJ34fPpeE0ek0UvUyxkSfIoCUt2H8PSHuujUyw11FgxQPBCKWyJ1AbtwrSvDn2rZRY7ocTLiFLgrWL17GfxjEd7lGLvKDh/9Ok3lIB4bjF4/+1wFO5xWmkhukAFsPgwZ8rcyXMhjHCHNYMu4+Hm1CBuctRCzbpVNvrt1dszFDx6IHTnfslbOzph7Na92p5l5F9ngIV16X4H/7esfHIelak9UAa9HgmwE41pMsBDfOla6TN9esUE2QubLJiGGLSe3qQMd5NUpBoI9N9hqd5yY0VHeO3OI/aP4gYOuPQQxtz9s7bQsJSDwPu6hvsz5nz3IGW8y74OI3OLsLauPJh42Qt/3T8GQb1XiR58UwvRg+aNh/zr1vf+ZshaQf3ICW/pAr/Wvh6nbOOWRoA=="}},{"d":26,"at":"2026-12-26T08:00:00"},{"d":27,"at":"2026-12-27T08:00:00"},{"d":28,"at":"2026-12-28T08:00:00"},{"d":29,"at":"2026-12-29T08:00:00"},{"d":30,"at":"2026-12-30T08:00:00"},{"d":31,"at":"2026-12-31T08:00:00"},{"d":1,"at":"2027-01-01T08:00:00"},{"d":2,"at":"2027-01-02T08:00:00"},{"d":3,"at":"2027-01-03T08:00:00"},{"d":4,"at":"2027-01-04T08:00:00"},{"d":5,"at":"2027-01-05T08:00:00"},{"d":6,"at":"2027-01-06T08:00:00"},{"d":7,"at":"2027-01-07T08:00:00"},{"d":8,"at":"2027-01-08T08:00:00"},{"d":9,"at":"2027-01-09T08:00:00"}]};
+const Q={"gate":[{"s":"DIyDZPZmicaqafeChCQgsw==","i":"LKu9acUpRiHih4o4","n":150000,"c":"tL78TFa7o7I6j3t0+l6CU4KM3+zQSIBqHp0q0k5pq+sHLL9qxOuMEt6hnNv7dB9lnhLnLAkafh9k"},{"s":"Q0X8zuxmBA/kt/VMqw4dRw==","i":"YM5xcwluI+fGhH8q","n":150000,"c":"jjeJwUFdJwks88W6j5G0EBkHZwwcKUNhE4iZBHmKfrx3lcQPmKzBHcLmAF2zKZTmHPyroTd+Qnba"},{"s":"Z+g4mrzPI7xQ3WL1f8M2XA==","i":"/1QFeiGowkEg+/Sc","n":150000,"c":"0arcSvvWUmB+yNb0/ddae3Vme0Z5Gs/Jsf2QVNGW/7V1TS5RWJKoYI7CALZc6jYosXEQzS/1wtn+"},{"s":"AJhfuvecO0QKvhyo6ZVZ/A==","i":"DrImLfy8398T6/h5","n":150000,"c":"qk1j43l8brUzDm1su7egFH+lCTEJCDE4Ofh8Q0h60R6T9g3x6eQuGnWrdxwsWageDSJv5mKApZ0V"},{"s":"LzG3pJgbcabDmLqRasIwng==","i":"7wvxk8e2ZfhFtZLS","n":150000,"c":"5664qWvnvasRSlxNolQHTw2erYkff9IcmwUFaK2aDzgCBfDQvD9uXhOucGEK5UeVtQZFZoqJ4088"}],"preview":"6f9492876aaa9a6256dfc6457d18264270c3da73b5de2f6700badb6ce8a89e39","windows":[{"d":25,"at":"2026-12-25T18:00:00","riddle":{"s":"i+KL0179SAOpOu6NYjn8MQ==","i":"BGEEMvbFcPhLPLbG","n":1000,"c":"1Egey6AUp79qyhe9+ThgObckiGw919ZjXZpuU5mcutZeDF1PynYdzHwayAyjHjGe847jtPX46HpIqUfICKK996sW/4f0o9uTRB1t3Dg7hNzkh6bv9gifI5rU7ggkh3vybh6BviLJY9DrK8fkn0QX5sSx2cRb0gl8uINUyEnQ8dFOtuhwQXqiTq1UFT3gynau60ltyObB76mLwv2Cq40PoyHZ8TEJZbp10kr0RC0cLcT6TGwaZT3nk6HYS1XVacQ0MEazQOLhlR999lYBbOXd2J5DCAoN8+5yklydfRsPg2gx7RBBYj+OnfPmGMzO61EMakmNHVnU+KVweBpDWBVjNWp4q5/0sbqk+tUrTzp4u9ZmDBNMmOW/oIDLsB9/YLNfFbwZe8fZeeJVQDm0v0XPzxF8iFsRRjvcWH9c28HiCxpP73GgekGtsKucUjHYO9fi0RIIoruC5emtBIVCDmDInxBG3lfZbyk3vsRtzXZzlFvmiT5SSy7U4y5OA+M5dBIIo6zgxdQNoD2gUbeVwlBSEwVFELJC6hMJ+6qSD7G17pu5BPJ2huR2XNsSzGIcr2oHd9PlY6u16WMejfD8ZH/wkbyxR5JWCOnyP1/I4QfY+fjerz/fCZKiQ7HBhv3K+dwYHVwIHvDF/hUAENH6hms0HWn6mE5QA7apvsLfe8oECcBN/Dj2iFYgllKUy11NMfisfzRw7mi7+g=="},"reward":{"s":"IXlVDe37fjLxq17Lhgz4jQ==","i":"h3I6I6vA/+7P3f88","n":400000,"c":"lqPn1MKBZQMz01tVJJ/4i/DhIhM104k7XfzJ1yRiUg9plveExUpctOLJMXwGiVufbLTDXMicn4I1uYwCmStRDSdTG2ELbJxIRT/wQv0D04Iu0Y40KEn5gIEVU6u7yWyraL34Uk2SUDU9PRcZV2Oe9ZQUFV0aeJLgnpTDjoOWcRP8M4HDrc6gaFdhJG0TFUOJpGwaKjjOZcFfM3eQ5wEL+0pkLuHh4icAOZbPhwO+l/CyRTUlJJ9ZfqbEKmoDGSXnXQtvNhEt/h8E29CgLtLQ1Y+cMZGVrs8t637JQh9Arq2+9u2uNn7jz8rLnCvQKxSKWTXG0VJGH6tKLbDgCFKqE7Rb0ZQ1RJ4cmncRyfR0W8wM8FmCXD02w3yRFcgorm0YFAC7NehB30HIMSDS/TBRQvKuC+Li8J1wmjBGYCQOdMV58kP+OVGUH1GEkjIDpHxfM1+wvRkzZ/1hlG6JQG5Bj1ZbLLJ+FNF5jl2AVUHBTqBSoX7lWvhLziKYy10Gevi+HScRJ9FGQcbe+9cImpH+2l42IDExcCwY9w=="}},{"d":26,"at":"2026-12-26T08:00:00"},{"d":27,"at":"2026-12-27T08:00:00"},{"d":28,"at":"2026-12-28T08:00:00"},{"d":29,"at":"2026-12-29T08:00:00"},{"d":30,"at":"2026-12-30T08:00:00"},{"d":31,"at":"2026-12-31T08:00:00"},{"d":1,"at":"2027-01-01T08:00:00"},{"d":2,"at":"2027-01-02T08:00:00"},{"d":3,"at":"2027-01-03T08:00:00"},{"d":4,"at":"2027-01-04T08:00:00"},{"d":5,"at":"2027-01-05T08:00:00"},{"d":6,"at":"2027-01-06T08:00:00"},{"d":7,"at":"2027-01-07T08:00:00"},{"d":8,"at":"2027-01-08T08:00:00"},{"d":9,"at":"2027-01-09T08:00:00"}]};
 const $=i=>document.getElementById(i),dec=new TextDecoder(),enc=new TextEncoder();
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
@@ -184,12 +219,12 @@ const build=()=>{ // the wall, the wooden door and its khachkar
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const seek=k=>{ // lantern: slide a finger, find the golden key
   const sc=$('scene'),ky=$('key'),spots=[[52,70,-38],[352,330,72],[48,404,100],[346,74,30],[58,575,-6],[336,574,8]],[kx,kyy,a]=spots[Math.random()*spots.length|0];
-  ky.style.left=kx/4+'%';ky.style.top=kyy/6+'%';ky.style.setProperty('--a',a+'deg');sc.classList.add('search');$('gform').hidden=true;$('gform').style.display='none';$('gmsg').textContent='';
+  ky.style.left=kx/4+'%';ky.style.top=kyy/6+'%';ky.style.setProperty('--a',a+'deg');$('dark').style.setProperty('--rad',sc.clientWidth*.27+'px');sc.classList.add('search');$('gform').hidden=true;$('gform').style.display='none';$('gmsg').textContent='';
   $('ask').textContent='That is the name. But the door needs its golden key, and it is hidden somewhere in here. Slide your finger to move the lantern.';
   sc.scrollIntoView({block:'center',behavior:'smooth'});let near=false,done=false;
   const at=e=>{const b=sc.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*400,y=(e.clientY-b.top)/b.height*600;$('dark').style.setProperty('--x',x/4+'%');$('dark').style.setProperty('--y',y/6+'%');const d=Math.hypot(x-kx,y-kyy);ky.style.opacity=Math.max(0,Math.min(1,(105-d)/60));near=d<46;$('gmsg').textContent=near?'Something shines. Touch it.':d<120?'Warmer...':'';return near};
   const got=async()=>{if(done)return;done=true;ky.style.opacity='';sc.classList.remove('search');$('ask').textContent='You found it.';$('gmsg').textContent='';ky.classList.add('fly');ky.style.setProperty('--a','90deg');ky.style.left='50%';ky.style.top='64.5%';
-    await wait(1500);sc.classList.add('turned');ky.classList.add('gone');await wait(1300);sc.classList.add('opened');await wait(2700);S.keys[0]=k;save();enter();scrollTo(0,0)};
+    await wait(1500);sc.classList.add('turned');ky.classList.add('gone');await wait(1300);sc.classList.add('opened');await wait(1700);$('glow').classList.add('on');await wait(1100);S.keys[0]=k;save();enter();scrollTo(0,0);await wait(150);$('glow').classList.remove('on')};
   let was=false;sc.addEventListener('pointerdown',e=>{was=near;try{sc.setPointerCapture(e.pointerId)}catch(x){}at(e)});sc.addEventListener('pointermove',at);
   sc.addEventListener('pointerup',e=>{if(at(e))got()});ky.tabIndex=0;ky.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();got()}})};
 $('gform').addEventListener('submit',async e=>{e.preventDefault();const v=norm($('gcode').value);if(!v)return;$('gmsg').textContent='Knocking on the door...';
