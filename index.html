@@ -8,25 +8,46 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500&display=swap">
 <style>
-:root{color-scheme:dark;--deep:#3c0815;--ground:#5e0f22;--paper:#f7ecdc;--fold:#e6d3b8;--gold:#dba23c;--ink:#fff6ea}
+:root{color-scheme:dark;--deep:#3c0815;--ground:#5e0f22;--paper:#f7ecdc;--fold:#e6d3b8;--gold:#dba23c;--lit:#ffe2a0;--ink:#fff6ea;--brown:#3a1a10}
 *{box-sizing:border-box;min-width:0}
 html{background:#5e0f22}
 body{margin:0;min-height:100vh;background:linear-gradient(var(--deep),var(--ground) 80%);color:var(--ink);font:17px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
-main{max-width:520px;margin:0 auto;padding:44px 22px 56px}
-h1{margin:0 0 14px;font:400 clamp(36px,10vw,50px)/1.05 "DM Serif Display",Georgia,serif;text-wrap:balance}
-p{margin:0 0 14px;max-width:44ch}
+main{max-width:520px;margin:0 auto;padding:44px 22px 64px}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance}
+h1{margin:0 0 14px;font-size:clamp(36px,10vw,50px)}
+h2{margin:0 0 12px;font-size:32px}
+p{margin:0 0 14px;max-width:46ch}
 .roof{margin-top:34px;height:26px;background:var(--fold);clip-path:polygon(7% 0,93% 0,100% 100%,0 100%)}
 .house{background:var(--paper);padding:20px 16px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 12px}
-.house button{appearance:none;border:0;border-bottom:5px solid var(--fold);border-radius:3px 3px 0 0;background:var(--deep);color:var(--ink);aspect-ratio:3/4;padding:8px 0;display:grid;align-content:space-between;justify-items:center;font:400 25px/1 "DM Serif Display",Georgia,serif;cursor:pointer}
-.house button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.house button{appearance:none;border:0;border-bottom:5px solid var(--fold);border-radius:3px 3px 0 0;background:var(--deep);color:var(--ink);aspect-ratio:3/4;padding:8px 0;display:grid;align-content:space-between;justify-items:center;font:400 25px/1 "DM Serif Display",Georgia,serif;transition:background .6s}
 .house svg{width:22px;height:26px;fill:var(--gold)}
-.house button.next{background:var(--gold);color:var(--deep)}
-.house button.next svg{fill:var(--deep)}
+.house .ready{background:var(--gold);color:var(--deep)}
+.house .ready svg{fill:var(--deep)}
+.house .open{background:radial-gradient(circle at 50% 70%,#fff3cf,var(--lit) 60%,#f3c566);color:var(--brown)}
+.house .open svg{display:none}
 .street{height:20px;background:var(--fold)}
-#say{min-height:3.1em;margin-top:20px;font-weight:500}
+#say{min-height:3.1em;margin:20px 0 26px;font-weight:500}
+#file{border-top:1px solid #ffffff40;padding-top:24px}
+#file dl{margin:0;display:grid;gap:0}
+#file dl div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #ffffff26;padding:10px 0}
+#file dd{margin:0;font:400 23px/1.2 "DM Serif Display",Georgia,serif;color:var(--lit);text-align:right}
+#file dt{align-self:center}
+dialog{width:min(100% - 24px,500px);max-height:88vh;overflow:auto;border:0;border-radius:6px;padding:26px 22px;background:var(--paper);color:var(--brown)}
+dialog::backdrop{background:#1b0309d9}
+dialog form{display:flex;gap:10px;margin:18px 0 6px}
+dialog input{flex:1;min-height:50px;padding:0 14px;border:2px solid var(--brown);border-radius:4px;background:#fff;color:var(--brown);font:500 20px "DM Sans",sans-serif}
+.go,.txt{min-height:50px;border-radius:4px}
+.go{border:0;background:var(--deep);color:var(--ink);padding:0 20px;font-weight:500}
+.txt{border:0;background:none;color:var(--brown);text-decoration:underline;text-underline-offset:4px;padding:0 4px}
+.foot{display:flex;justify-content:space-between;gap:12px;margin-top:10px}
+#msg{min-height:1.6em;margin:6px 0 0;font-weight:500}
+#hints p{border-left:0;background:var(--fold);padding:12px 14px;border-radius:4px;margin:10px 0 0}
+.big{font:400 68px/1 "DM Serif Display",Georgia,serif;margin:6px 0 16px}
 .shake{animation:s .35s}
-@keyframes s{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-3px)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@keyframes s{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -38,20 +59,68 @@ p{margin:0 0 14px;max-width:44ch}
 <div class="roof"></div>
 <div class="house" id="house"></div>
 <div class="street"></div>
-<p id="say" role="status">The first lock opens tonight.</p>
+<p id="say" role="status"></p>
+<section id="file" hidden><h2>The architect's file</h2><dl id="rows"></dl></section>
 </main>
+<dialog id="dlg" aria-labelledby="ttl">
+<h2 id="ttl"></h2><div id="body"></div>
+<form id="frm"><input id="code" aria-label="Code" placeholder="Code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="go">Unlock</button></form>
+<p id="msg" role="status"></p><div id="hints"></div>
+<div class="foot"><button type="button" class="txt" id="hint">Give me a hint</button><button type="button" class="txt" id="close">Close</button></div>
+</dialog>
 <script>
 {
-const days=[25,26,27,28,29,30,31,1,2,3,4,5,6,7,8,9];
+const Q={"start":"270b3dc314d4eaf3d47bf35bffdac820","preview":"6f9492876aaa9a6256dfc6457d18264270c3da73b5de2f6700badb6ce8a89e39","windows":[{"d":25,"at":"2026-12-25T18:00:00","riddle":{"s":"/qrCrenNvLhUDV+qEeXcnw==","i":"dTuM1h870Kd0f4xS","n":1000,"c":"qVMdV5mmXIIrBPppA4ke8br/5ou93ZrKyBO16ro0bTU+wSatnVT95OZXJ/CN+xOmuJQgAmcWCEAZDA9eQ7fuRc2vIMg5LAmK3L+9DanveYKKksTiTXZSnYDsI9lyHiS6s1tILsvykmG6+LRfVXIlLimq/HLUToCgq5PqBnKaBDSwuiOwhdGboDk8H8LnjL2GpBOx0mP9aMMcMb/paNmfaIx9bwXoikMq7+94uDAjRIFrw4/YfZbkIfSmqygUfmzOZr6dM+wxIdAz07Fv0CsmKGMlqhQEQ9Mli91Jfj1fBfxRm2CXu9T3/I0ZfBXcjfptcjaKsS47wJ9uByLVQ6AIm9m3anvtGbiZZocosS1miGwnumOreetIqlMUP3//5lqaBWzU5PbYU8mzKjeRXTiuCUyiUqotw2oJOmZ9IggZbT4b1tn9JxuQnQmBBN1WTHxogsqqt9i7P44h0pRJeksYdC/168Frx55IPyV48Dit3uPuMBDSWyeoVGD1tVksZFKF2XFL5S5MmFmn53IeR4/aVWEpo9WxzjTFw5LNUHbjIpd5aS6kOY59Oi98s0hKF0wuOvN4Qn8ntPlqNI4RXj2gyItf3rruku0BAq9t21xdg4C5luNJ5jPORicuDlnZBYXcEcrr6K1/5SlHJDaw4w/xfIFB/tU6BVj36/5sUXxuRjWc8cGbcQXTQHKXvlVQMoVQBNST4MghWw=="},"reward":{"s":"mFTdIytpiSwRmkJcRcgmaA==","i":"1fZR5f/hhBNP5+1k","n":400000,"c":"2y9CzhWsmFSMCJkttOB6bwA0gyWjkmtYbhVLM4QBMzdXSdKJUjhziBoEehi/IzUvbH8wgsB40eKzKfn44HnKS48fHBYsUnUJ5whME4h5yqgChAcopA5I0jNfl1Be49gnkJSjP1ov7MjiHyMc0HTGrxgfuGGdh785Saevf/R2AhMg41CdEhKyo5HcS4c8uzn4FNNGxArCEmX/BwUv6pGTdKr3Bwpxi85MR69f5paU4d/HutZnNcUYo/EvkPkpWQPhZRHkThPH4Sd/y+m7WIwwjODU4pMLdkR2N1bD3BDD0msLqrSScDQPGctZinFQKMntNZdxItL9o9QHxO+FhAGNI/B9+TipkilbRFuD+evRU4KjQNlbeDVp1tayTw1aHnYlHV1Vqc4Hvvc7g39ZyIo6WQfzeW6yDaTSOyZzxj/WvunMy85z4TWNNLBy3ytN9Vi7uqpKHTJ4ZTsQ6tGNpUFbqq0FNaojPIK5nkTadWHWCgeCjYMDHS6gy7Uf8IZMksyY0ZqWU6NlagVjO9cM8NkPsGxFNKLTn8pwFw=="}},{"d":26,"at":"2026-12-26T08:00:00"},{"d":27,"at":"2026-12-27T08:00:00"},{"d":28,"at":"2026-12-28T08:00:00"},{"d":29,"at":"2026-12-29T08:00:00"},{"d":30,"at":"2026-12-30T08:00:00"},{"d":31,"at":"2026-12-31T08:00:00"},{"d":1,"at":"2027-01-01T08:00:00"},{"d":2,"at":"2027-01-02T08:00:00"},{"d":3,"at":"2027-01-03T08:00:00"},{"d":4,"at":"2027-01-04T08:00:00"},{"d":5,"at":"2027-01-05T08:00:00"},{"d":6,"at":"2027-01-06T08:00:00"},{"d":7,"at":"2027-01-07T08:00:00"},{"d":8,"at":"2027-01-08T08:00:00"},{"d":9,"at":"2027-01-09T08:00:00"}]};
+const $=i=>document.getElementById(i),dec=new TextDecoder(),enc=new TextEncoder();
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+const open=async(key,blob)=>{ // key: string secret, blob: {s,i,c,n}
+  const k=await crypto.subtle.importKey('raw',enc.encode(key),'PBKDF2',false,['deriveKey']);
+  const a=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64(blob.s),iterations:blob.n},k,{name:'AES-GCM',length:256},false,['decrypt']);
+  return JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(blob.i)},a,b64(blob.c))));
+};
+const P=new URLSearchParams(location.search).get('preview');
+let preview=false,store='ani-quest';
+let S={keys:{0:Q.start},done:{}};
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(store));if(v&&v.keys)S=v}catch(e){}};
+const save=()=>{try{localStorage.setItem(store,JSON.stringify(S))}catch(e){}};
+const W=Q.windows,when=i=>new Date(W[i].at),name=i=>`${W[i].d} ${i<7?'December':'January'}`;
+const due=i=>preview||Date.now()>=when(i);
 const lock='<svg viewBox="0 0 22 26" aria-hidden="true"><path d="M4 11V8a7 7 0 0 1 14 0v3h1a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V13a2 2 0 0 1 2-2Zm3 0h8V8a4 4 0 0 0-8 0Z"/></svg>';
-const house=document.getElementById('house'),say=document.getElementById('say');
-house.innerHTML=days.map((d,i)=>`<button type="button" class="${i?'':'next'}" data-i="${i}" aria-label="Window ${d} ${i<7?'December':'January'}, locked">${d}${lock}</button>`).join('');
-house.addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b) return;
-  const i=+b.dataset.i;
-  b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
-  say.textContent=i?`Locked. This window belongs to ${days[i]} ${i<7?'December':'January'}.`:'Locked. This one opens tonight. Stay close to the people around you.';
-});
+const next=()=>W.findIndex((w,i)=>!S.done[i]);
+const hello=()=>{const n=next();if(n<0)return'Every window is open.';if(due(n)&&W[n].riddle)return'A window is ready. Touch the golden one.';
+  if(due(n))return'The architect is late. Come back in a little while.';
+  const t=when(n),today=new Date().toDateString()===t.toDateString();return today?`The next lock opens tonight at ${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')}.`:`The next lock opens on ${name(n)}.`};
+const draw=()=>{const n=next();
+  $('house').innerHTML=W.map((w,i)=>{const c=S.done[i]?'open':i===n&&due(i)&&w.riddle?'ready':'';
+    return`<button type="button" class="${c}" data-i="${i}" aria-label="Window ${name(i)}, ${c||'locked'}">${w.d}${lock}</button>`}).join('');
+  const f=Object.keys(S.done).map(i=>S.done[i].file).filter(Boolean);
+  $('file').hidden=!f.length;$('rows').replaceChildren(...f.map(([a,b])=>{const d=document.createElement('div'),t=document.createElement('dt'),v=document.createElement('dd');t.textContent=a;v.textContent=b;d.append(t,v);return d}));
+  $('say').textContent=hello()};
+const para=(el,arr)=>el.append(...arr.map(t=>{const p=document.createElement('p');p.textContent=t;return p}));
+let cur=-1,R=null,h=0;
+const fill=(title,body)=>{$('ttl').textContent=title;$('body').replaceChildren();para($('body'),body);$('msg').textContent='';$('hints').replaceChildren()};
+const reward=i=>{const r=S.done[i];fill(r.title,[]);
+  if(r.big){const b=document.createElement('p');b.className='big';b.textContent=r.big;$('body').append(b)}
+  para($('body'),r.text);$('frm').hidden=true;$('frm').style.display='none';$('hint').hidden=true};
+const ask=async i=>{
+  try{R=await open(S.keys[i],W[i].riddle)}catch(e){$('say').textContent='This lock is stuck. Tell Pierre.';return}
+  cur=i;h=0;
+  if(R.gift){S.done[i]={title:R.title,big:R.big,text:R.text,file:R.file};if(R.next)S.keys[i+1]=R.next;save();draw();reward(i);$('dlg').showModal();return}
+  fill(R.title,R.text);$('frm').style.display='';$('frm').hidden=false;$('code').value='';$('hint').hidden=!R.hints?.length;$('hint').textContent='Give me a hint';$('dlg').showModal()};
+$('house').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,n=next();
+  if(S.done[i]){reward(i);$('dlg').showModal();return}
+  if(i===n&&due(i)&&W[i].riddle){ask(i);return}
+  b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+  $('say').textContent=i===n?hello():due(i)?`Locked. Open the window of ${name(n)} first.`:`Locked. This window belongs to ${name(i)}.`});
+$('frm').addEventListener('submit',async e=>{e.preventDefault();const v=norm($('code').value);if(!v)return;
+  $('msg').textContent='Turning the key...';
+  try{const r=await open(cur+':'+v,W[cur].reward);S.done[cur]={title:r.title,big:r.big,text:r.text,file:r.file};if(r.next)S.keys[cur+1]=r.next;save();draw();$('code').blur();reward(cur)}
+  catch(x){$('msg').textContent='The lock does not move.';const f=$('frm');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}});
+$('hint').addEventListener('click',()=>{if(h<R.hints.length){para($('hints'),[R.hints[h++]]);$('hint').textContent='Another hint';$('hint').hidden=h>=R.hints.length}});
+$('close').addEventListener('click',()=>$('dlg').close());
+(async()=>{if(P){const d=await crypto.subtle.digest('SHA-256',enc.encode('ani-quest:'+P));const x=[...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('');if(x===Q.preview){preview=true;store='ani-quest-preview'}}
+  load();if(!S.keys[0])S.keys[0]=Q.start;draw();setInterval(()=>{if(!$('dlg').open)draw()},30000)})();
 }
 </script>
 </body>
